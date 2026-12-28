@@ -1,0 +1,3 @@
+software architecture
+clean code principles
+design patterns
