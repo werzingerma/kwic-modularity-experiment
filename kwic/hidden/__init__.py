@@ -5,8 +5,8 @@ from .shifts import CircularShifter
 from .storage import LineStorage
 
 
-def kwic(text: str) -> str:
+def kwic(text: str, *, output_format="text") -> str:
     storage = LineStorage(read_lines(text))
     shifts = CircularShifter(storage)
     ordered = alphabetize(shifts)
-    return format_output(shifts, ordered)
+    return format_output(shifts, ordered, output_format)
