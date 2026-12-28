@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -15,3 +17,7 @@ jobs:
       - run: uv run --locked ruff format --check
       - run: uv run --locked pytest -q
       - run: uv run --locked python -m kwic C example.txt
+      - run: uv run --locked python -m analysis.verify
+      - run: uv run --locked python -m analysis.structure
+      - run: uv run --locked python -m analysis.summarize
+      - run: git diff --exit-code -- results/processed
