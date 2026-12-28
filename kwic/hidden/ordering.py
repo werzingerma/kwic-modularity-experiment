@@ -1,2 +1,2 @@
-def alphabetize(shifts):
-    return sorted(range(shifts.count()), key=shifts.get)
+def alphabetize(shifts, selected):
+    return sorted(selected, key=shifts.get)
