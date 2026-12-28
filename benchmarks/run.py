@@ -4,6 +4,7 @@ import argparse
 import csv
 import gc
 import hashlib
+import itertools
 import json
 import platform
 import random
@@ -73,17 +74,21 @@ def stages(fn, text, opts):
     points = []
     code = []
     for stmt in node.body:
-        if isinstance(stmt, (ast.Assign, ast.Return)):
+        if isinstance(stmt, ast.Return) or (
+            isinstance(stmt, ast.Assign)
+            and isinstance(stmt.targets[0], ast.Name)
+            and stmt.targets[0].id in {"storage", "lines", "shifts", "ordered"}
+        ):
             code.append(ast.parse("stamp()").body[0])
         code.append(stmt)
     node.body = code
     env = dict(fn.__globals__, stamp=lambda: points.append(time.perf_counter_ns()))
     mod = ast.Module(body=[node], type_ignores=[])
-    exec(compile(ast.fix_missing_locations(mod), "<stage timer>", "exec"), env)
+    exec(compile(ast.fix_missing_locations(mod), "<stage timer>", "exec"), env)  # noqa: S102 - own KWIC source only
     output = env[fn.__name__](text, **opts)
     env["stamp"]()
     assert len(points) == 5, points
-    return output, [(b - a) / 1e6 for a, b in zip(points, points[1:])]
+    return output, [(b - a) / 1e6 for a, b in itertools.pairwise(points)]
 
 
 def measure(case, size, samples):
@@ -101,9 +106,15 @@ def measure(case, size, samples):
             expected = digest
         assert digest == expected
         del output
-        stats[name] = dict(
-            case=case, size=size, lines=n, width=width, design=name, loops=loops, sha256=digest
-        )
+        stats[name] = {
+            "case": case,
+            "size": size,
+            "lines": n,
+            "width": width,
+            "design": name,
+            "loops": loops,
+            "sha256": digest,
+        }
     rows = []
     for k in range(samples):
         for name in names[k % 3 :] + names[: k % 3]:
