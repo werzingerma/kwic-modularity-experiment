@@ -1,5 +1,5 @@
 from .shifts import rotate
 
 
-def format_output(lines, ordered):
-    return "\n".join(rotate(lines[row], start) for row, start in ordered)
+def format_output(lines, shifts, ordered):
+    return "\n".join(rotate(lines, shifts, i) for i in ordered)
